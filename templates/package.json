@@ -1,0 +1,15 @@
+{
+  "name": "3d-scroll-showcase",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "一个 GLB + 滚动叙事 = 一页式 3D 产品站（单文件产物）",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "shot": "node tools/shot.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.24.0",
+    "three": "^0.180.0"
+  }
+}

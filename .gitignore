@@ -1,0 +1,10 @@
+node_modules/
+templates/model/*.glb
+templates/model/*.gltf
+templates/model/*.bin
+templates/model/*.jpg
+templates/model/*.png
+templates/src/bundle.js
+templates/index.html
+shots/
+.DS_Store

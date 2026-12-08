@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0b">
+<title>PRODUCT · 一句话主张</title>
+<!--
+  需要替换的地方（都在 body 里，CSS 不用动）：
+  1. <title> / loader 里的字 / .brand 三个 span
+  2. 五个 section 的文案、数据、标签
+  3. .swatch 的 data-paint 与色板说明（不做换漆就整块删掉）
+  4. #stat-num 的 data-to（数字滚动目标值）
+  5. .disclaimer 的免责声明
+-->
+<style>
+:root{
+  --bg:#0a0a0b; --ink:#f4f1e8; --mute:#8f8d88; --line:rgba(244,241,232,.16);
+  --accent:#ffd84d; --accent2:#ff9f1c;
+  --pad:clamp(24px,6.4vw,112px);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--ink); overflow-x:hidden;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body:not(.loaded){overflow:hidden}
+::selection{background:var(--accent);color:#111}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:pan-y}
+.grain{position:fixed;inset:-50%;z-index:3;pointer-events:none;opacity:.035;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+.vignette{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse 78% 62% at 62% 48%,transparent 30%,rgba(4,4,5,.16) 76%,rgba(4,4,5,.55) 100%);}
+.tint{position:fixed;inset:0;z-index:2;pointer-events:none;transition:background 1.1s ease;background:radial-gradient(ellipse 70% 60% at 68% 55%,rgba(255,180,40,.07),transparent 70%)}
+
+/* ---------- chrome ---------- */
+.site-head{position:fixed;top:0;left:0;right:0;z-index:20;height:76px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--pad);border-bottom:1px solid rgba(244,241,232,.09);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:linear-gradient(180deg,rgba(10,10,11,.72),rgba(10,10,11,.12));}
+.brand{display:flex;align-items:center;gap:14px;color:var(--ink);text-decoration:none}
+.brand-mark{width:31px;height:31px;border:1.5px solid var(--ink);border-radius:6px;display:grid;place-items:center;
+  font:700 13px/1 Arial,sans-serif;letter-spacing:-1px;transition:border-color .4s,color .4s}
+.brand-mark:hover{border-color:var(--accent);color:var(--accent)}
+.brand-txt{font-size:13px;letter-spacing:.34em;font-weight:600}
+.brand-sub{font-size:10px;letter-spacing:.2em;color:var(--mute);padding-left:13px;border-left:1px solid var(--line)}
+.head-nav{display:flex;align-items:center;gap:34px}
+.head-nav a{color:rgba(244,241,232,.62);text-decoration:none;font-size:12px;letter-spacing:.14em;transition:color .3s}
+.head-nav a:hover,.head-nav a.active{color:var(--accent)}
+.head-cta{border:1px solid rgba(244,241,232,.34);border-radius:999px;padding:10px 21px;color:var(--ink);
+  font-size:12px;letter-spacing:.12em;background:transparent;cursor:pointer;transition:.35s var(--ease)}
+.head-cta:hover{background:var(--accent);border-color:var(--accent);color:#111;transform:translateY(-2px)}
+.rail{position:fixed;right:clamp(16px,2.6vw,38px);top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:20px}
+.rail button{width:8px;height:8px;border:0;border-radius:50%;background:rgba(244,241,232,.28);cursor:pointer;padding:0;position:relative;transition:.4s var(--ease)}
+.rail button::after{content:attr(data-label);position:absolute;right:20px;top:50%;transform:translateY(-50%) translateX(6px);
+  white-space:nowrap;font-size:10px;letter-spacing:.16em;color:var(--ink);opacity:0;transition:.35s var(--ease);pointer-events:none}
+.rail button:hover::after{opacity:.7;transform:translateY(-50%) translateX(0)}
+.rail button.active{background:var(--accent);box-shadow:0 0 0 5px rgba(255,216,77,.13)}
+.rail button.active::after{opacity:.9;transform:translateY(-50%) translateX(0)}
+.ticker{position:fixed;bottom:0;left:0;right:0;z-index:20;height:34px;border-top:1px solid rgba(244,241,232,.1);
+  display:flex;align-items:center;overflow:hidden;background:rgba(8,8,9,.48);backdrop-filter:blur(10px)}
+.ticker-track{display:flex;white-space:nowrap;animation:marquee 34s linear infinite;font-size:10px;letter-spacing:.28em;color:rgba(244,241,232,.44)}
+.ticker-track span{padding-right:56px}
+.ticker-track b{color:var(--accent);font-weight:400}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);z-index:30;width:0;box-shadow:0 0 14px rgba(255,216,77,.8)}
+
+/* ---------- panels ---------- */
+main{position:relative;z-index:10;pointer-events:none}
+.panel{position:relative;min-height:100svh;display:flex;align-items:center;padding:96px var(--pad) 78px}
+.panel-inner{width:100%;max-width:1500px;margin:0 auto;position:relative}
+.copy{position:relative;max-width:min(44vw,540px);pointer-events:auto}
+.copy::before{content:"";position:absolute;inset:-24px 40px -24px -48px;z-index:-1;
+  background:linear-gradient(90deg,rgba(8,8,9,.82),rgba(8,8,9,.45) 62%,transparent);pointer-events:none}
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.32em;color:var(--accent);text-transform:uppercase;margin-bottom:22px}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--accent)}
+h1,h2,h3{font-weight:600;letter-spacing:-.045em;line-height:1.04}
+.hero h1{font-size:clamp(84px,16.5vw,240px);line-height:.9;letter-spacing:-.075em;font-family:Arial,"Helvetica Neue",sans-serif;white-space:nowrap;
+  background:linear-gradient(180deg,#fff 12%,#c9c6bd 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 small{display:block;font-size:clamp(11px,1.15vw,16px);letter-spacing:.34em;color:var(--ink);white-space:nowrap;
+  -webkit-text-fill-color:var(--ink);margin-bottom:18px;font-weight:400}
+.hero .sub{margin-top:26px;font-size:clamp(15px,1.4vw,18px);line-height:1.8;color:rgba(244,241,232,.72);max-width:470px}
+.hero .meta{margin-top:34px;display:flex;gap:34px;font-size:11px;letter-spacing:.15em;color:var(--mute)}
+.hero .meta b{display:block;color:var(--ink);font-size:19px;font-weight:500;letter-spacing:-.02em;margin-bottom:6px}
+h2{font-size:clamp(40px,4.9vw,74px)}
+h2 em{font-style:normal;color:var(--accent)}
+.lead{margin-top:24px;font-size:clamp(14px,1.25vw,17px);line-height:1.85;color:rgba(244,241,232,.68);max-width:430px}
+.stat{display:flex;align-items:baseline;gap:12px;margin-top:44px}
+.stat .num{font:600 clamp(66px,9vw,132px)/.9 Arial,sans-serif;letter-spacing:-.075em;color:var(--ink)}
+.stat .unit{font-size:13px;letter-spacing:.18em;color:var(--mute)}
+.stat .num small{font-size:.44em;letter-spacing:-.03em;margin-left:4px}
+.tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:34px}
+.tags span{border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:11px;letter-spacing:.12em;color:rgba(244,241,232,.66)}
+.scroll-cue{position:absolute;left:var(--pad);bottom:72px;display:flex;align-items:center;gap:14px;font-size:10px;letter-spacing:.28em;color:var(--mute)}
+.scroll-cue i{display:block;width:1px;height:46px;background:linear-gradient(180deg,var(--accent),transparent);animation:cue 2s ease-in-out infinite;transform-origin:top}
+@keyframes cue{0%,100%{transform:scaleY(.35);opacity:.4}50%{transform:scaleY(1);opacity:1}}
+.big-watermark{position:absolute;right:2%;top:50%;transform:translateY(-50%);font:700 clamp(180px,30vw,480px)/1 Arial,sans-serif;
+  color:rgba(244,241,232,.025);letter-spacing:-.09em;pointer-events:none;user-select:none;white-space:nowrap}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 1s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0ms)}
+.panel.in .reveal{opacity:1;transform:none}
+.hero .reveal{opacity:1;transform:none}
+
+/* design annotation */
+.measure{position:absolute;right:3%;top:82%;width:min(26vw,320px);opacity:0;transition:opacity 1s var(--ease) .5s;pointer-events:none}
+.panel.in .measure{opacity:1}
+.measure .line{height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);position:relative}
+.measure .line::before,.measure .line::after{content:"";position:absolute;top:-3px;width:7px;height:7px;border:1px solid var(--accent);border-radius:50%}
+.measure .line::before{left:0}.measure .line::after{right:0}
+.measure p{margin-top:12px;text-align:center;font:11px/1.6 Arial,sans-serif;letter-spacing:.2em;color:var(--accent)}
+.measure .v{position:absolute;left:50%;top:26px;width:1px;height:72px;background:linear-gradient(180deg,var(--accent),transparent)}
+.measure .v::after{content:"1,455 mm";position:absolute;left:12px;top:32px;white-space:nowrap;font:10px Arial,sans-serif;letter-spacing:.2em;color:rgba(244,241,232,.6)}
+
+/* performance speed lines */
+.speed{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .8s ease}
+.panel.in .speed{opacity:.55}
+.speed i{position:absolute;left:-40%;width:140%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,216,77,.6),transparent);
+  animation:speed 2.6s linear infinite}
+.speed i:nth-child(1){top:22%;animation-delay:-.2s}.speed i:nth-child(2){top:38%;animation-delay:-1.1s}
+.speed i:nth-child(3){top:61%;animation-delay:-1.8s}.speed i:nth-child(4){top:77%;animation-delay:-.6s}
+@keyframes speed{from{transform:translateX(-70%)}to{transform:translateX(70%)}}
+
+/* radar */
+.radar{position:absolute;right:4%;top:32%;transform:translateY(-50%);width:min(22vw,270px);aspect-ratio:1;opacity:0;transition:opacity 1s ease .4s}
+.panel.in .radar{opacity:1}
+.radar .ring{position:absolute;inset:0;border:1px solid rgba(255,216,77,.24);border-radius:50%}
+.radar .ring:nth-child(2){inset:18%}.radar .ring:nth-child(3){inset:36%}
+.radar .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,216,77,.32),transparent 32%);animation:spin 5s linear infinite}
+.radar .dot{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+.radar .dot.a{top:24%;left:66%}.radar .dot.b{top:62%;left:30%}.radar .dot.c{top:73%;left:68%}
+.radar .lbl{position:absolute;font:10px Arial,sans-serif;letter-spacing:.2em;color:rgba(244,241,232,.55)}
+.radar .lbl.l1{top:8%;right:8%}.radar .lbl.l2{bottom:12%;left:4%}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* paint swatches */
+.swatches{display:flex;gap:16px;margin-top:36px;flex-wrap:wrap}
+.swatch{pointer-events:auto;background:none;border:0;padding:0;cursor:pointer;color:var(--mute);text-align:center;font-size:10px;letter-spacing:.14em;transition:color .3s}
+.swatch .chip{display:block;width:38px;height:38px;border-radius:50%;margin-bottom:10px;border:1px solid rgba(255,255,255,.28);
+  box-shadow:inset 0 -8px 14px rgba(0,0,0,.35);transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+.swatch:hover .chip{transform:scale(1.12)}
+.swatch.active{color:var(--ink)}
+.swatch.active .chip{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--accent),inset 0 -8px 14px rgba(0,0,0,.35);transform:scale(1.1)}
+.paint-name{margin-top:18px;font-size:12px;letter-spacing:.22em;color:var(--accent)}
+
+.finale .copy{text-align:center;max-width:900px;margin:0 auto}
+.finale .copy::before{inset:-60px -10vw}
+.finale h2{font-size:clamp(46px,7.6vw,112px)}
+.finale .lead{margin:24px auto 0;max-width:520px}
+.btn{border:1px solid var(--accent);color:#111;background:var(--accent);border-radius:999px;padding:16px 34px;
+  font-size:12px;letter-spacing:.2em;cursor:pointer;margin-top:36px;transition:.4s var(--ease);pointer-events:auto}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(255,216,77,.25)}
+.disclaimer{margin-top:26px;font-size:10px;letter-spacing:.16em;color:rgba(244,241,232,.42);
+  text-shadow:0 1px 10px rgba(0,0,0,.85),0 0 22px rgba(0,0,0,.7)}
+
+/* loader */
+#loader{position:fixed;inset:0;z-index:100;background:#08080a;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .9s ease,visibility .9s}
+body.loaded #loader{opacity:0;visibility:hidden}
+#loader .lm{font:600 clamp(40px,7vw,86px)/1 Arial,sans-serif;letter-spacing:-.06em}
+#loader .lm span{color:var(--accent)}
+#loader .ls{font-size:10px;letter-spacing:.4em;color:var(--mute);margin-top:18px}
+#loader .bar{width:min(260px,58vw);height:1px;background:rgba(255,255,255,.14);margin-top:38px;overflow:hidden}
+#loader .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s ease}
+
+@media (max-width:900px){
+  .site-head{height:64px}.head-nav{display:none}.brand-sub{display:none}
+  .rail{right:14px;gap:16px}
+  .panel{padding:78px 22px 64px;align-items:flex-end}
+  .copy{max-width:100%;align-self:flex-end}
+  .copy::before{inset:auto -24px -80px -24px;background:linear-gradient(0deg,rgba(7,7,8,.94) 18%,rgba(7,7,8,.68) 52%,transparent)}
+  h2{font-size:clamp(36px,9vw,56px)}
+  .hero h1{font-size:clamp(72px,21vw,140px)}
+  .hero .meta{gap:20px}.hero .meta b{font-size:16px}
+  .stat .num{font-size:clamp(56px,16vw,88px)}
+  .measure,.radar{display:none}
+  .scroll-cue{display:none}
+  .big-watermark{top:26%;font-size:38vw}
+  .swatches{gap:12px}.swatch .chip{width:34px;height:34px}
+  .finale h2{font-size:clamp(30px,8.4vw,44px)}
+  .finale .lead{font-size:14px}
+  .disclaimer{margin-top:20px;font-size:9px;line-height:1.7}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}.ticker-track,.radar .sweep,.speed i,.scroll-cue i{animation:none}
+  .reveal{transition-duration:.01ms}
+}
+</style>
+</head>
+<body>
+<div id="loader"><div class="lm">SU<span>7</span></div><div class="ls">XIAOMI AUTO</div><div class="bar"><i id="loadbar"></i></div></div>
+<canvas id="stage"></canvas>
+<div class="vignette"></div><div class="tint" id="tint"></div><div class="grain"></div>
+<div class="progress" id="progress"></div>
+
+<header class="site-head">
+  <a class="brand" href="#s0"><span class="brand-mark">MI</span><span class="brand-txt">XIAOMI</span><span class="brand-sub">SU7</span></a>
+  <nav class="head-nav">
+    <a href="#s1" data-nav="1">设计</a><a href="#s2" data-nav="2">性能</a><a href="#s3" data-nav="3">智能</a><a href="#s4" data-nav="4">配色</a>
+  </nav>
+  <button class="head-cta" data-goto="5">预约试驾</button>
+</header>
+
+<nav class="rail" aria-label="章节导航">
+  <button data-goto="0" data-label="序" class="active"></button>
+  <button data-goto="1" data-label="设计"></button>
+  <button data-goto="2" data-label="性能"></button>
+  <button data-goto="3" data-label="智能"></button>
+  <button data-goto="4" data-label="配色"></button>
+  <button data-goto="5" data-label="启程"></button>
+</nav>
+
+<main>
+  <!-- ① 首屏：低机位 3/4 前侧，车占右半边，文案在左 -->
+  <section class="panel hero" id="s0">
+    <div class="panel-inner">
+      <div class="big-watermark">SU7</div>
+      <div class="copy">
+        <div class="eyebrow reveal" style="--d:80ms">XIAOMI AUTO · 2026</div>
+        <h1 class="reveal" style="--d:160ms"><small>INTELLIGENT ELECTRIC SEDAN</small>SU7</h1>
+        <p class="sub reveal" style="--d:300ms">速度不是全部。<br>当技术回到人的手里，每一次出发，都值得期待。</p>
+        <div class="meta reveal" style="--d:420ms">
+          <div><b>5,007<small style="font-size:10px;letter-spacing:.1em"> mm</small></b>车长</div>
+          <div><b>3,000<small style="font-size:10px;letter-spacing:.1em"> mm</small></b>轴距</div>
+          <div><b>0.195<small style="font-size:10px;letter-spacing:.1em"> Cd</small></b>风阻</div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-cue"><i></i><span>SCROLL TO EXPLORE</span></div>
+  </section>
+
+  <!-- ② 侧面全展：theta ≈ 1.52，看完整侧面线条 -->
+  <section class="panel" id="s1">
+    <div class="panel-inner">
+      <div class="copy">
+        <div class="eyebrow reveal">01 / DESIGN</div>
+        <h2 class="reveal" style="--d:90ms">水滴，<br>划过<em>风</em>的形状。</h2>
+        <p class="lead reveal" style="--d:190ms">从车头到尾部的收束，被压缩成一条完整的弧线。0.195 的超低风阻不是参数，是你第一次看见它时，身体先于大脑做出的反应。</p>
+        <div class="tags reveal" style="--d:280ms"><span>低趴姿态</span><span>无框车门</span><span>花瓣轮毂</span></div>
+      </div>
+      <div class="measure"><div class="line"></div><p>5,007 MM</p><div class="v"></div></div>
+    </div>
+  </section>
+
+  <!-- ③ 低机位前脸：phi 轻微负值（仰拍），key/rim 拉高做体积 -->
+  <section class="panel" id="s2">
+    <div class="panel-inner">
+      <div class="speed"><i></i><i></i><i></i><i></i></div>
+      <div class="copy">
+        <div class="eyebrow reveal">02 / PERFORMANCE</div>
+        <h2 class="reveal" style="--d:90ms">快，是一种<em>语气</em>。</h2>
+        <div class="stat reveal" style="--d:200ms"><span class="num" id="stat-num" data-to="2.78">0.00</span><span class="unit">s<br>0—100 km/h</span></div>
+        <p class="lead reveal" style="--d:300ms">动力响应的延迟被压到几乎不可感知。你给出的指令，车身用最直接的方式回答。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 正侧近景：phi 略正、dist 最近，玻璃与灯组细节 -->
+  <section class="panel" id="s3">
+    <div class="panel-inner">
+      <div class="radar"><div class="sweep"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div>
+        <i class="dot a"></i><i class="dot b"></i><i class="dot c"></i><span class="lbl l1">扫描</span><span class="lbl l2">分析</span></div>
+      <div class="copy">
+        <div class="eyebrow reveal">03 / INTELLIGENCE</div>
+        <h2 class="reveal" style="--d:90ms">它懂路，<br>更懂<em>你</em>。</h2>
+        <p class="lead reveal" style="--d:200ms">端到端辅助驾驶与完整的人车家生态，让车不再是孤岛。导航、home、充电，在同一块屏幕上自然衔接。</p>
+        <div class="tags reveal" style="--d:290ms"><span>端到端辅助驾驶</span><span>智能座舱</span><span>人车家全生态</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ 后 3/4：theta 走到负值，配合换漆色卡 -->
+  <section class="panel" id="s4">
+    <div class="panel-inner">
+      <div class="copy">
+        <div class="eyebrow reveal">04 / COLORS</div>
+        <h2 class="reveal" style="--d:90ms">你的颜色，<br>由你<em>定义</em>。</h2>
+        <p class="lead reveal" style="--d:180ms">点击色卡，看看哪一种更像是你。</p>
+        <div class="swatches reveal" style="--d:260ms">
+          <button class="swatch active" data-paint="0"><span class="chip" style="background:linear-gradient(145deg,#ffe06a,#d59a10)"></span>霞光黄</button>
+          <button class="swatch" data-paint="1"><span class="chip" style="background:linear-gradient(145deg,#8ec7ff,#1d4f8c)"></span>海湾蓝</button>
+          <button class="swatch" data-paint="2"><span class="chip" style="background:linear-gradient(145deg,#d8d8d2,#666a6b)"></span>雅灰</button>
+          <button class="swatch" data-paint="3"><span class="chip" style="background:linear-gradient(145deg,#b6d39a,#3c6338)"></span>橄榄绿</button>
+          <button class="swatch" data-paint="4"><span class="chip" style="background:linear-gradient(145deg,#3b3d42,#101114)"></span>极夜黑</button>
+        </div>
+        <div class="paint-name" id="paint-name">霞光黄 / SUNRISE YELLOW</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑥ 收束：车拉远居中偏下，文案居中，避免车压按钮 -->
+  <section class="panel finale" id="s5">
+    <div class="panel-inner">
+      <div class="copy">
+        <div class="eyebrow reveal" style="justify-content:center">05 / START</div>
+        <h2 class="reveal" style="--d:100ms">下一程，<em>一起走。</em></h2>
+        <p class="lead reveal" style="--d:210ms">有些路，看过参数也不会明白。坐进去，才知道。</p>
+        <button class="btn reveal" style="--d:300ms" data-goto="0">再次探索</button>
+        <p class="disclaimer reveal" style="--d:380ms">独立创意演示页面 · 非官方 · 车辆数据仅作视觉呈现</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="ticker"><div class="ticker-track">
+  <span>XIAOMI SU7 <b>✦</b> 每一程 都值得期待 <b>✦</b> INTELLIGENT ELECTRIC SEDAN <b>✦</b> 0.195 CD <b>✦</b> 2.78 S <b>✦</b></span>
+  <span>XIAOMI SU7 <b>✦</b> 每一程 都值得期待 <b>✦</b> INTELLIGENT ELECTRIC SEDAN <b>✦</b> 0.195 CD <b>✦</b> 2.78 S <b>✦</b></span>
+</div></div>
+
+<script>/*__BUNDLE__*/</script>
+</body>
+</html>
